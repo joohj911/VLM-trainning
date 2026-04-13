@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Behavioral guidelines to reduce common LLM coding mistakes, merged with project-specific instructions.
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
@@ -63,78 +63,3 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
----
-
-## Project Context: VLM-trainning
-
-### Overview
-
-**VLM-trainning** trains and fine-tunes Vision Language Models (VLMs) for **on-device / edge deployment**. The project targets resource-constrained hardware, so model size, latency, and quantization compatibility are first-class concerns alongside accuracy.
-
-- **License:** Apache 2.0
-- **Primary language:** Python
-- **Repository state:** Initial — only `LICENSE` and `README.md` exist so far
-
-### Expected Structure
-
-```
-VLM-trainning/
-├── CLAUDE.md
-├── README.md
-├── LICENSE
-├── requirements.txt           # or pyproject.toml
-├── .gitignore
-├── configs/                   # YAML training configs (hyperparams, model choice)
-├── data/                      # Dataset classes and transforms
-├── models/                    # Model definitions and backbones
-├── training/                  # Trainer, loss functions, schedulers
-├── evaluation/                # Metrics and benchmarking
-├── scripts/                   # Entry-point scripts (train, eval, export)
-└── tests/                     # Unit and integration tests
-```
-
-### On-Device Constraints (always keep in mind)
-
-- Prefer architectures with low parameter counts and efficient attention
-- Quantization-aware training (QAT) is preferred over post-training quantization when accuracy matters
-- Track FLOPs and memory footprint alongside accuracy in eval logs
-- Export targets: ONNX, CoreML (iOS/macOS), TFLite (Android)
-
-### ML-Specific Conventions
-
-- **Config-driven:** Hyperparameters live in YAML config files, not in code
-- **Reproducibility:** Seed all RNGs (`torch`, `numpy`, `random`) at training start
-- **Device handling:** Use `torch.device` abstraction — never hard-code `"cuda"` or `"cpu"`
-- **Checkpoints:** Save model state, optimizer state, epoch, and config together
-- **Logging:** Use `logging` or `wandb`/`tensorboard` — no bare `print()` in training loops
-
-### Git Conventions
-
-- Branch naming: `feature/<desc>`, `fix/<desc>`, `experiment/<name>`
-- Never commit model weights, datasets, or other large binaries — add to `.gitignore`
-- Never push directly to `main`
-
-### Common Commands (once tooling is in place)
-
-```bash
-# Install
-pip install -r requirements.txt
-
-# Train
-python scripts/train.py --config configs/base_config.yaml
-
-# Evaluate
-python scripts/evaluate.py --checkpoint path/to/checkpoint.pt
-
-# Export for on-device
-python scripts/export.py --checkpoint path/to/checkpoint.pt --format onnx
-
-# Test
-pytest tests/
-
-# Lint / format
-ruff check . && ruff format .
-```
-
-> Update this section once the actual dependency stack and entry points are finalized.
